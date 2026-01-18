@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">-->
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            height: 100vh;
+            /* width: 100vw; --}} */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poopins', sans-serif;
+        }
+
+        .main-box {
+            background-color: white;
+        }
+
+        .box {
+            width: 90%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+            margin: 0 auto;
+            font-family: Arial, sans-serif;
+        }
+
+        .box-body {
+            padding: 20px;
+        }
+
+        .social-icons {
+            font-size: 24px;
+            padding: 10px 0px 0px 0px;
+        }
+
+        .social-icons a {
+            margin-right: 10px;
+        }
+        .social-icons img {
+            height: 20px;
+            width: 20px;
+        }
+
+        .box-body button {
+            display: block;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 0 auto;
+            border: none;
+        }
+        
+        .heading {
+            color: #3f3d3d; 
+            padding: 10px 0px; 
+            font-size: 24px;
+        }
+        .message-content {
+            font-size: 14px;
+            color: #3f3d3d;
+            padding: 0px 8px;
+        }
+        
+        .action-button {
+            background-color: #F2994A;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-box">
+        <div class="box">
+            {{> header}}
+            <div class="box-body">
+                <h1 class="heading">Welcome to Textify</h1>
+                <p class="message-content"> 
+                    Hi {{ username }}, you've been invited to join Textify.
+                </p>
+                <p class="message-content"> Please click on the below link to set your new password and start using Textify. The following link is valid for 72 hours.
+                </p>
+                <a href={{ resetLink }} target="_blank" style="text-decoration: none"><button class="action-button">Set New Password</button></a>
+                {{> company-info}}
+            </div>
+            {{> footer}}
+        </div>
+    </div>
+
+</body>
+
+</html>

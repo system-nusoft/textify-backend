@@ -1,0 +1,5 @@
+export * from './create-message.dto'
+export * from './update-message.dto'
+export * from './did-query.dto'
+export * from './bulk-message.dto'
+export * from './attachment.dto'

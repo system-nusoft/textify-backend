@@ -1,0 +1,510 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  ACTIVE
+  PENDING
+  INACTIVE
+}
+
+enum CompanyCategory {
+  ORGANIC
+  UNITE
+  RESELLER
+}
+
+enum Frequency {
+  MONTHLY
+  ANNUALLY
+}
+
+model Companies {
+  id               Int              @id @default(autoincrement())
+  name             String
+  email            String?
+  timeZone         String
+  additionalEmail  String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now())
+  contact          Contacts[]
+  dids             Dids[]
+  messages         Messages[]
+  users            Users[]
+  status           Status
+  category         CompanyCategory?
+  notes            String?
+  deletedAt        DateTime?
+  billedExternally Boolean?
+  stripeProductId  Int?
+  stripeProducts   StripeProducts?  @relation(fields: [stripeProductId], references: [id])
+
+  @@map("companies")
+}
+
+model Users {
+  id                  Int                   @id @default(autoincrement())
+  username            String?
+  password            String
+  name                String?
+  phoneNumber         String?
+  email               String
+  additionalEmail     String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @default(now())
+  companyId           Int?
+  companies           Companies?            @relation(fields: [companyId], references: [id])
+  roleId              Int
+  roles               Roles                 @relation(fields: [roleId], references: [id])
+  deviceToken         String?
+  status              Status
+  stripeCustomerId    String?
+  stripeProductId     Int?
+  stripeProducts      StripeProducts?       @relation(fields: [stripeProductId], references: [id])
+  Messages            Messages[]
+  Settings            Settings?
+  Contacts            Contacts[]
+  UsersDids           UsersDids[]
+  Groups              Groups[]
+  deletedAt           DateTime?
+  StripeSubscriptions StripeSubscriptions[]
+  Invoices            Invoices[]
+
+  @@map("users")
+}
+
+model Dids {
+  id                        Int           @id @default(autoincrement())
+  did                       String?
+  tn                        String?
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @default(now())
+  companyId                 Int?
+  companies                 Companies?    @relation(fields: [companyId], references: [id])
+  email                     String?
+  status                    Status
+  Messages                  Messages[]
+  Templates                 Templates[]
+  Contacts                  Contacts[]
+  UsersDids                 UsersDids[]
+  Holidays                  Holidays[]
+  WorkingDays               WorkingDays[]
+  Keywords                  Keywords[]
+  autoResponderOn           Boolean       @default(false)
+  autoRespondOncePerContact Boolean       @default(false)
+  GroupsDids                GroupsDids[]
+  deletedAt                 DateTime?
+  external                  Boolean?
+  numberOrigin              String?
+
+  @@map("dids")
+}
+
+model UsersDids {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  didId     Int
+  dids      Dids      @relation(fields: [didId], references: [id])
+  users     Users     @relation(fields: [userId], references: [id])
+  deletedAt DateTime?
+
+  @@map("usersdids")
+}
+
+model Messages {
+  id            Int           @id @default(autoincrement())
+  didId         Int?
+  companyId     Int?
+  content       String?       @db.Text
+  userId        Int?
+  autoresponded Boolean       @default(false)
+  units         Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now())
+  contactId     Int?
+  companies     Companies?    @relation(fields: [companyId], references: [id])
+  contacts      Contacts?     @relation(fields: [contactId], references: [id])
+  did           Dids?         @relation(fields: [didId], references: [id])
+  users         Users?        @relation(fields: [userId], references: [id])
+  groups        Groups?       @relation(fields: [groupId], references: [id])
+  groupId       Int?
+  Attachments   Attachments[]
+  readAt        DateTime?
+  deletedAt     DateTime?
+
+  @@map("messages")
+}
+
+model Settings {
+  id                  Int       @id @default(autoincrement())
+  userId              Int?      @unique
+  emailNotification   Boolean?
+  audioNotification   Boolean?
+  pushNotification    Boolean?
+  vibrateNotification Boolean?
+  email               String?
+  timeZone            String?
+  additionalEmail     String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())
+  users               Users?    @relation(fields: [userId], references: [id])
+  deletedAt           DateTime?
+
+  @@map("settings")
+}
+
+model Contacts {
+  id                Int                 @id @default(autoincrement())
+  companyId         Int?
+  firstName         String?
+  lastName          String?
+  phoneNumber       String
+  companyName       String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @default(now())
+  userId            Int?
+  didId             Int?
+  companies         Companies?          @relation(fields: [companyId], references: [id])
+  did               Dids?               @relation(fields: [didId], references: [id])
+  Users             Users?              @relation(fields: [userId], references: [id])
+  Messages          Messages[]
+  Notes             Notes[]
+  ScheduledMessages ScheduledMessages[]
+  Events            Events[]
+  isBlocked         Boolean             @default(false)
+  email             String?
+  deletedAt         DateTime?
+
+  @@map("contacts")
+}
+
+model Roles {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  users     Users[]
+  deletedAt DateTime?
+
+  @@map("roles")
+}
+
+model Templates {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String    @db.Text
+  response  Int?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  didId     Int
+  dids      Dids?     @relation(fields: [didId], references: [id])
+  deletedAt DateTime?
+
+  @@map("templates")
+}
+
+model StripePaymentIntents {
+  id              Int       @id @default(autoincrement())
+  paymentIntentId String?
+  customerId      String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+
+  @@map("stripePaymentIntents")
+}
+
+model StripeProducts {
+  id                  Int         @id @default(autoincrement())
+  stripeProductName   String?
+  stripeProductId     String?
+  couponCode          String?
+  monthlyRate         Decimal?    @db.Decimal(10, 2)
+  initialSetup        Decimal?    @db.Decimal(10, 2)
+  freeMonths          Int?
+  messageThreshold    Int?
+  messageRate         Decimal?    @db.Decimal(10, 2)
+  activeDateFrom      DateTime?
+  activeDateTo        DateTime?
+  monthlyRatePriceId  String?
+  messageRatePriceId  String?
+  initialSetupPriceId String?
+  messageLimit        Int?        @default(0)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @default(now())
+  deletedAt           DateTime?
+  Users               Users[]
+  Companies           Companies[]
+
+  @@map("stripeProducts")
+}
+
+model StripeSubscriptionItems {
+  id                   Int                  @id @default(autoincrement())
+  stripeSubscriptionId Int?
+  messageUsage         Int
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  stripeItemId         String
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @default(now())
+  stripeSubscriptions  StripeSubscriptions? @relation(fields: [stripeSubscriptionId], references: [id])
+  deletedAt            DateTime?
+
+  @@map("stripeSubscriptionItems")
+}
+
+model StripeSubscriptions {
+  id                      Int                       @id @default(autoincrement())
+  subscriptionId          String?
+  status                  Int
+  messageLimit            Int?
+  signatureS3Key          String?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @default(now())
+  userId                  Int?
+  didId                   Int?
+  stripeSubscriptionItems StripeSubscriptionItems[]
+  users                   Users?                    @relation(fields: [userId], references: [id])
+  deletedAt               DateTime?
+  CreditCards             CreditCards[]
+
+  @@map("stripeSubscriptions")
+}
+
+model CreditCards {
+  id                   Int                  @id @default(autoincrement())
+  brand                String
+  month                String
+  year                 String
+  last4                String
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @default(now())
+  deletedAt            DateTime?
+  stripeSubscriptionId Int?
+  stripeSubscriptions  StripeSubscriptions? @relation(fields: [stripeSubscriptionId], references: [id])
+
+  @@map("creditCards")
+}
+
+model ActivityHistory {
+  id        Int       @id @default(autoincrement())
+  label     String
+  action    String
+  date      DateTime
+  companyId Int
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+
+  @@map("activityHistory")
+}
+
+model Notes {
+  id        Int       @id @default(autoincrement())
+  title     String?
+  contactId Int
+  content   String    @db.Text
+  Contacts  Contacts? @relation(fields: [contactId], references: [id])
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+
+  @@map("notes")
+}
+
+model Events {
+  id                Int                 @id @default(autoincrement())
+  contactId         Int
+  title             String
+  content           String
+  day               Int
+  month             Int?
+  time              DateTime?
+  frequency         Frequency
+  Contacts          Contacts?           @relation(fields: [contactId], references: [id])
+  deletedAt         DateTime?
+  EventsAttachments EventsAttachments[]
+  isSent            Boolean             @default(false)
+  failedCounts      Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @default(now())
+
+  @@map("events")
+}
+
+model ScheduledMessages {
+  id                           Int                            @id @default(autoincrement())
+  contactId                    Int
+  content                      String                         @db.Text
+  scheduledTime                DateTime
+  isSent                       Boolean                        @default(false)
+  failedCounts                 Int                            @default(0)
+  ScheduledMessagesAttachments ScheduledMessagesAttachments[]
+  Contacts                     Contacts?                      @relation(fields: [contactId], references: [id])
+  createdAt                    DateTime                       @default(now())
+  updatedAt                    DateTime                       @default(now())
+  deletedAt                    DateTime?
+
+  @@map("scheduledMessages")
+}
+
+model Holidays {
+  id        Int       @id @default(autoincrement())
+  name      String
+  didId     Int
+  content   String    @db.Text
+  fromDate  DateTime
+  toDate    DateTime
+  did       Dids?     @relation(fields: [didId], references: [id])
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+
+  @@map("holidays")
+}
+
+model Keywords {
+  id        Int       @id @default(autoincrement())
+  name      String
+  didId     Int
+  keywords  String
+  content   String    @db.Text
+  isActive  Boolean
+  did       Dids?     @relation(fields: [didId], references: [id])
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+
+  @@map("keywords")
+}
+
+model WorkingDays {
+  id              Int            @id @default(autoincrement())
+  weekday         Int
+  didId           Int
+  content         String         @db.Text
+  WorkingHours    WorkingHours[]
+  twentyFourHours Boolean        @default(false)
+  did             Dids?          @relation(fields: [didId], references: [id])
+  deletedAt       DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @default(now())
+
+  @@map("workingDays")
+}
+
+model WorkingHours {
+  id           Int          @id @default(autoincrement())
+  workingDayId Int
+  from         String
+  to           String
+  WorkingDays  WorkingDays? @relation(fields: [workingDayId], references: [id])
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
+
+  @@map("workingHours")
+}
+
+model Groups {
+  id             Int              @id @default(autoincrement())
+  name           String
+  GroupsContacts GroupsContacts[]
+  Messages       Messages[]
+  users          Users?           @relation(fields: [createdBy], references: [id])
+  createdBy      Int?
+  GroupsDids     GroupsDids[]
+  deletedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @default(now())
+
+  @@map("groups")
+}
+
+model GroupsDids {
+  id          Int       @id @default(autoincrement())
+  groupId     Int
+  didId       Int
+  dids        Dids      @relation(fields: [didId], references: [id])
+  groups      Groups    @relation(fields: [groupId], references: [id])
+  deletedAt   DateTime?
+  unreadCount Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+
+  @@map("groupsDids")
+}
+
+model GroupsContacts {
+  id          Int       @id @default(autoincrement())
+  Groups      Groups    @relation(fields: [groupId], references: [id])
+  groupId     Int
+  phoneNumber String
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+
+  @@map("groupsContacts")
+}
+
+model Attachments {
+  id               Int       @id @default(autoincrement())
+  s3ObjectKey      String
+  originalFilename String?
+  mimeType         String?
+  messageId        Int
+  messages         Messages? @relation(fields: [messageId], references: [id])
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now())
+
+  @@map("attachments")
+}
+
+model ScheduledMessagesAttachments {
+  id                 Int                @id @default(autoincrement())
+  s3ObjectKey        String
+  scheduledMessageId Int
+  scheduledMessages  ScheduledMessages? @relation(fields: [scheduledMessageId], references: [id])
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @default(now())
+
+  @@map("scheduledMessagesAttachments")
+}
+
+model EventsAttachments {
+  id          Int       @id @default(autoincrement())
+  s3ObjectKey String
+  eventId     Int
+  Events      Events?   @relation(fields: [eventId], references: [id])
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+
+  @@map("eventsAttachments")
+}
+
+model Invoices {
+  id              Int       @id @default(autoincrement())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  deletedAt       DateTime?
+  userId          Int?
+  users           Users?    @relation(fields: [userId], references: [id])
+  periodStart     DateTime?
+  periodEnd       DateTime?
+  status          Int?
+  pdfLink         String?
+  amountPaid      Float?
+  amount          Float?
+  stripeInvoiceId String?
+
+  @@map("invoices")
+}
